@@ -1,0 +1,36 @@
+@import './receipt-print.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        color-scheme: dark;
+        background-color: #090b0e;
+        color: #f8fafc;
+    }
+
+    body {
+        background-color: #090b0e;
+        color: #f8fafc;
+    }
+
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #0e1117;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #232834;
+        border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #333b4d;
+    }
+}

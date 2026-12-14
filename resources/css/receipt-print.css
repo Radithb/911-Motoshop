@@ -1,0 +1,33 @@
+/* Styling khusus cetak struk thermal 58mm */
+@media print {
+    @page {
+        size: 58mm auto;
+        margin: 0;
+    }
+
+    body * {
+        visibility: hidden;
+    }
+
+    #thermal-receipt-area,
+    #thermal-receipt-area * {
+        visibility: visible;
+    }
+
+    #thermal-receipt-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 58mm;
+        padding: 4mm 2mm;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 11px;
+        line-height: 1.3;
+        color: #000;
+        background: #fff;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+}
