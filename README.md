@@ -4,6 +4,25 @@ Aplikasi Point of Sale (POS) dan Monitoring Operasional Bengkel Motor **911 Moto
 
 ---
 
+## Tampilan Aplikasi (Screenshots)
+
+### 1. Halaman Login
+![Halaman Login 911 Motoshop](docs/screenshots/01-login.png)
+
+### 2. Dashboard Monitoring Owner
+![Dashboard Monitoring Owner](docs/screenshots/02-dashboard.png)
+
+### 3. Layar Direct POS Kasir
+![Layar Direct POS Kasir](docs/screenshots/04-pos.png)
+
+### 4. Shift Kasir & Rekonsiliasi Laci
+![Shift Kasir dan Rekonsiliasi Laci](docs/screenshots/03-shifts.png)
+
+### 5. Master Sparepart & Oli
+![Master Sparepart dan Oli](docs/screenshots/05-products.png)
+
+---
+
 ## Tech Stack
 
 - **Backend:** PHP 8.3+, Laravel 13, Laravel Breeze, Ziggy
