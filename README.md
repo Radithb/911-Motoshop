@@ -1,58 +1,101 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 911 Motoshop — Sistem POS & Monitoring Bengkel Motor
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi Point of Sale (POS) dan Monitoring Operasional Bengkel Motor **911 Motoshop** berbasis **Laravel + Inertia.js (React TypeScript)** dengan tampilan **Matte Dark UI**. Dirancang untuk transaksi kasir bengkel yang cepat, kontrol stok sparepart & oli yang akurat, serta pemantauan omzet dan estimasi laba kotor secara real-time oleh Owner.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tech Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Backend:** PHP 8.3+, Laravel 13, Laravel Breeze, Ziggy
+- **Frontend:** React 18, TypeScript, Inertia.js 2, Tailwind CSS, Headless UI
+- **UI & Visualisasi:** Lucide React, Recharts, Sonner (Toast Notification), Vite
+- **Database:** MySQL (Production / Laragon) & SQLite `:memory:` (Automated Testing)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Pembagian Hak Akses
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Aplikasi memisahkan akses menggunakan middleware `role` (`EnsureUserRole`) dan `active.shift` (`EnsureActiveShift`):
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 1. Owner (`role:owner`)
+Memiliki akses penuh ke seluruh sistem:
+- **Dashboard Monitoring:** KPI Omzet Bersih, Total HPP Sparepart, Estimasi Laba Kotor, breakdown metode bayar (Tunai, QRIS, Transfer), grafik tren harian, Top 5 Sparepart & Jasa terlaris, alert stok menipis, riwayat tutup shift, dan audit transaksi Void.
+- **Operasional & Inventori:** Pembelian Supplier (Restock), Stock Opname manual, Audit Kartu Stok (`stock_movements`), serta pembatalan nota (**Void**) secara langsung.
+- **Master Data & Pengaturan:** Kategori, Sparepart & Oli, Jasa Servis (termasuk opsi harga fleksibel), Supplier, Mekanik, Manajemen Pengguna & PIN Void Owner, serta Pengaturan Bengkel (nama, alamat, WhatsApp, footer struk).
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### 2. Kasir (`role:owner,cashier`)
+Fokus pada operasional harian tanpa akses ke data modal (`buy_price`), HPP, atau laporan laba:
+- **Shift Kasir:** Buka shift (input modal awal laci) dan tutup shift (input kas fisik laci + rekonsiliasi otomatis).
+- **Direct POS Kasir:** Layar kasir split-screen (katalog Jasa Servis & Sparepart/Oli, form opsional motor/pelanggan/mekanik, keranjang cepat, dan pembayaran Tunai/QRIS/Transfer).
+- **Riwayat Transaksi:** Cetak ulang struk thermal 58mm, kirim ulang nota via WhatsApp, dan pengajuan **Void Nota** dengan verifikasi **PIN Owner (6 digit)**.
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Fitur Utama & Integritas Data
+
+- **Atomic Transaction & Concurrency Safe:** Proses transaksi POS, pembelian supplier (restock), stock opname, dan void nota dibungkus `DB::transaction()` dengan `lockForUpdate()` pada baris produk agar stok tidak pernah minus atau bentrok.
+- **Price Snapshot:** Setiap item transaksi menyimpan `buy_price_snapshot` dan `sell_price_snapshot` sehingga perubahan harga di masa depan tidak merusak laporan laba historis.
+- **Kartu Stok 100% Teraudit:** Seluruh mutasi stok (`in`, `out`, `adjustment`, `void_return`) otomatis tercatat di tabel `stock_movements` lengkap dengan `stock_before`, `qty_change`, `stock_after`, pelaku, dan catatan referensi.
+- **Cetak Struk Thermal 58mm & Nota WhatsApp:** Mendukung cetak langsung melalui `@media print` (`#thermal-receipt-area` berlatar putih teks hitam) serta kirim rincian nota ke WhatsApp pelanggan via `wa.me`.
+- **Rekonsiliasi Kas Shift:** Hanya 1 shift yang dapat berstatus `open` dalam satu waktu. Perhitungan tutup shift memisahkan penjualan Tunai (`expected_cash = opening_cash + total cash`) dengan QRIS dan Transfer Bank sebagai pembanding.
+
+---
+
+## Instalasi & Menjalankan di Lokal (Laragon)
+
+1. **Clone repository & masuk ke direktori proyek:**
+   ```bash
+   git clone https://github.com/Radithb/911-Motoshop.git
+   cd 911-Motoshop
+   ```
+
+2. **Install dependency PHP & JavaScript:**
+   ```bash
+   composer install
+   npm install
+   ```
+
+3. **Konfigurasi environment:**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan konfigurasi database MySQL di file `.env` (misalnya `DB_DATABASE=db_911_motoshop`), lalu buat database tersebut di MySQL/Laragon.
+
+4. **Jalankan migrasi & seeder:**
+   ```bash
+   php artisan migrate --seed
+   ```
+
+5. **Jalankan server pengembangan atau build production:**
+   - **Mode Development:**
+     ```bash
+     npm run dev
+     ```
+     Lalu buka via Virtual Host Laragon (misal `http://911-motoshop.test`) atau `php artisan serve`.
+   - **Mode Production:**
+     ```bash
+     npm run build
+     ```
+
+---
+
+## Akun Default (Seeder)
+
+| Role | Email | Password | PIN Void |
+| :--- | :--- | :--- | :--- |
+| **Owner** | `owner@911motoshop.test` | `password` | `123456` |
+| **Kasir** | `kasir@911motoshop.test` | `password` | - |
+
+---
+
+## Pengujian & Verifikasi
 
 ```bash
-composer require laravel/boost --dev
+# TypeScript type-check & production Vite build
+npx tsc --noEmit
+npm run build
 
-php artisan boost:install
+# Feature tests (Sprint 1 - Sprint 4)
+php artisan test
 ```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
