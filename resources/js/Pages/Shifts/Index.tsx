@@ -12,7 +12,6 @@ import { formatRupiah } from '@/utils/currency';
 import { Head, Link, useForm } from '@inertiajs/react';
 import {
     Banknote,
-    CheckCircle2,
     Clock,
     CreditCard,
     Landmark,
@@ -133,39 +132,49 @@ export default function ShiftsIndex({
                         </div>
                     </div>
                 ) : (
-                    <div className="space-y-4 rounded-xl border border-[#232834] bg-[#13161C] p-6">
-                        <div className="flex flex-col justify-between gap-4 border-b border-[#232834] pb-4 md:flex-row md:items-center">
-                            <div className="flex items-start gap-3">
-                                <div className="rounded-lg border border-[#232834] bg-[#161A22] p-3 text-[#94A3B8]">
-                                    <CheckCircle2 className="h-6 w-6" />
-                                </div>
-                                <div>
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2A303E] bg-[#1C212B] px-2.5 py-0.5 text-xs font-medium text-slate-200">
-                                            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                                            SHIFT AKTIF (OPEN)
+                    <div className="space-y-5 rounded-xl border border-[#232834] bg-[#13161C] p-6">
+                        <div className="flex flex-col justify-between gap-4 border-b border-[#232834] pb-5 md:flex-row md:items-center">
+                            <div className="space-y-1.5">
+                                <div className="flex flex-wrap items-center gap-2.5">
+                                    <h2 className="text-lg font-semibold tracking-tight text-[#F8FAFC]">
+                                        <span className="font-normal text-[#94A3B8]">
+                                            Kasir Bertugas:{' '}
                                         </span>
-                                        <span className="text-xs text-[#64748B]">
-                                            Dibuka:{' '}
-                                            {formatDateTimeId(
-                                                currentShift.opened_at,
-                                            )}
-                                        </span>
-                                    </div>
-                                    <h2 className="mt-1 text-lg font-bold text-[#F8FAFC]">
-                                        Kasir Bertugas:{' '}
                                         {currentShift.user?.name ?? '-'}
                                     </h2>
-                                    <p className="text-xs tabular-nums text-[#64748B]">
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2A303E] bg-[#1C212B] px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
+                                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                        Shift Aktif
+                                    </span>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs tabular-nums text-[#94A3B8]">
+                                    <span>
+                                        Dibuka{' '}
+                                        {formatDateTimeId(
+                                            currentShift.opened_at,
+                                        )}
+                                    </span>
+                                    <span className="text-[#2D3340]">•</span>
+                                    <span>
                                         Transaksi Lunas:{' '}
                                         <span className="font-semibold text-[#F8FAFC]">
                                             {currentSummary?.paid_count ?? 0}
-                                        </span>{' '}
-                                        | Void:{' '}
-                                        <span className="font-semibold text-red-400">
+                                        </span>
+                                    </span>
+                                    <span className="text-[#2D3340]">•</span>
+                                    <span>
+                                        Void:{' '}
+                                        <span
+                                            className={`font-semibold ${
+                                                (currentSummary?.void_count ??
+                                                    0) > 0
+                                                    ? 'text-red-400'
+                                                    : 'text-[#F8FAFC]'
+                                            }`}
+                                        >
                                             {currentSummary?.void_count ?? 0}
                                         </span>
-                                    </p>
+                                    </span>
                                 </div>
                             </div>
 

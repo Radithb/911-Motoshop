@@ -38,7 +38,7 @@ export default function AuthenticatedLayout({
     header,
     children,
 }: PropsWithChildren<{ header?: ReactNode }>) {
-    const { auth, shopSetting, activeShift, flash } =
+    const { auth, shopSetting, flash } =
         usePage<PageProps>().props;
     const user = auth.user;
     const isOwner = user.role === 'owner';
@@ -208,27 +208,6 @@ export default function AuthenticatedLayout({
                 >
                     <X className="h-5 w-5" />
                 </button>
-            </div>
-
-            {/* Active Shift Indicator */}
-            <div className="border-b border-[#232834] px-4 py-3">
-                <Link
-                    href={route('shifts.index')}
-                    onClick={() => setSidebarOpen(false)}
-                    className="flex items-center justify-between rounded-lg border border-[#232834] bg-[#161A22] px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-[#1C212B]"
-                >
-                    <span className="flex items-center gap-2">
-                        <span
-                            className={`h-2 w-2 rounded-full ${
-                                activeShift
-                                    ? 'bg-emerald-500'
-                                    : 'bg-amber-500'
-                            }`}
-                        />
-                        {activeShift ? 'Shift Aktif (OPEN)' : 'Shift Belum Dibuka'}
-                    </span>
-                    <Clock className="h-3.5 w-3.5 text-[#64748B]" />
-                </Link>
             </div>
 
             {/* Navigation Groups */}
